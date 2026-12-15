@@ -169,6 +169,7 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .job:first-child{background:var(--acc)}
 .job .co{color:var(--soft-l,var(--soft));margin-top:.4rem}.job:first-child .co{color:var(--ink)}
 .job h2{font:800 clamp(1.7rem,3vw,2.6rem)/1 var(--font-display);letter-spacing:-.03em;max-width:none;margin-bottom:1.2rem}
+.job__b>p+p,.job__b>p+ul{margin-top:.8rem}
 .job ul{list-style:none;padding:0;display:grid;gap:.5rem}.job ul li::before{content:"→ ";font-weight:700}
 .job--edu{background:var(--deep);color:var(--on-deep)}.job--edu .co{color:var(--soft-d)}
 .cta--page{margin-top:1.5rem}

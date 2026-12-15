@@ -218,7 +218,8 @@ function experience(lang) {
   ${t.jobs.map((j) => `<article class="job" aria-labelledby="x-${j.id}">
     <div class="job__m"><p class="mono">${esc(j.dates)}</p><p class="mono co">${esc(j.company)}</p></div>
     <div class="job__b"><h2 id="x-${j.id}">${esc(j.role)}</h2>
-      <ul>${j.full.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+      ${[].concat(j.desc || []).map((d) => `<p>${esc(d)}</p>`).join('')}
+      ${j.full.length ? `<ul>${j.full.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
       ${stack(j.stack)}</div>
   </article>`).join('\n  ')}
   <article class="job job--edu" aria-labelledby="x-edu">
