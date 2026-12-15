@@ -171,7 +171,7 @@ function home(lang) {
   <h2 id="h-about">${esc(h.about.h2)}</h2>
   <div class="about__g">
     <figure class="pic">${img('ritratto', h.about.photoAlt, '(max-width:600px) 14rem, 20rem', ' loading="lazy" decoding="async"')}<figcaption class="mono">${esc(h.about.photoCap)}</figcaption></figure>
-    <div class="cols"><p>${esc(h.about.p1)}</p><p>${esc(h.about.p2)}</p></div>
+    <div class="cols"><p>${esc(h.about.p1)}</p><div>${h.about.p2.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
   </div>
 </section>
 
