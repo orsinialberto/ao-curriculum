@@ -76,3 +76,51 @@ document.querySelector('a[data-home]')?.addEventListener('click', (e) => {
   // Chiude quando il focus va altrove con la tastiera (relatedTarget nullo = clic: lo gestisce il listener sul documento)
   pal.addEventListener('focusout', (e) => { if (e.relatedTarget && !pal.contains(e.relatedTarget)) open(false); });
 })();
+
+// Macintosh della hero: la faccina ASCII guarda verso il puntatore e cambia espressione
+// (contenta sopra il Mac, stupita se il mouse corre, addormentata dopo un po' di calma, > < al clic).
+(() => {
+  const mac = document.querySelector('.mac');
+  if (!mac) return;
+  const face = mac.querySelector('.mac__face'), eyes = mac.querySelector('.mac__eyes');
+  const [eyeL, eyeR] = eyes.children, mouth = mac.querySelector('.mac__mouth');
+  const FACES = { calm: '^^-', happy: '^^w', wow: 'OOo', sleep: '--_', squeeze: '><w', blink: '--' };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let mood = '', hold = 0, idle, last = { x: 0, y: 0, t: 0 }, cur = { x: 0, y: 0 }, aim = { x: 0, y: 0 }, raf = 0, hover = false;
+
+  const draw = (f) => { const s = FACES[f]; eyeL.textContent = s[0]; eyeR.textContent = s[1]; if (s[2]) mouth.textContent = s[2]; };
+  const set = (m) => { if (m !== mood) { mood = m; mac.dataset.face = m; draw(m); } };
+  const settle = () => { if (performance.now() >= hold) set(hover ? 'happy' : 'calm'); };
+  const wake = () => { clearTimeout(idle); idle = setTimeout(() => set('sleep'), 6000); };
+
+  // Inseguimento morbido: occhi e bocca scivolano verso la direzione del puntatore, gli occhi un po' di più
+  const step = () => {
+    cur.x += (aim.x - cur.x) * 0.18; cur.y += (aim.y - cur.y) * 0.18;
+    face.setAttribute('transform', `translate(${cur.x.toFixed(2)} ${cur.y.toFixed(2)})`);
+    eyes.setAttribute('transform', `translate(${(cur.x * 0.35).toFixed(2)} ${(cur.y * 0.35).toFixed(2)})`);
+    raf = Math.abs(aim.x - cur.x) + Math.abs(aim.y - cur.y) > 0.05 ? requestAnimationFrame(step) : 0;
+  };
+
+  addEventListener('pointermove', (e) => {
+    const r = mac.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.3);
+    const d = Math.hypot(dx, dy) || 1, k = Math.min(d / 260, 1);
+    aim = reduce.matches ? { x: 0, y: 0 } : { x: (dx / d) * k * 26, y: (dy / d) * k * 18 };
+    if (!raf) raf = requestAnimationFrame(step);
+    hover = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+    const speed = Math.hypot(e.clientX - last.x, e.clientY - last.y) / Math.max(e.timeStamp - last.t, 1);
+    last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    if (speed > 2.5 && !hover && e.pointerType === 'mouse') { set('wow'); hold = performance.now() + 700; setTimeout(settle, 720); }
+    else settle();
+    wake();
+  }, { passive: true });
+  mac.addEventListener('pointerdown', () => { set('squeeze'); hold = performance.now() + 600; setTimeout(settle, 620); wake(); });
+  document.documentElement.addEventListener('pointerleave', () => { hover = false; aim = { x: 0, y: 0 }; if (!raf) raf = requestAnimationFrame(step); settle(); });
+
+  // Battito di ciglia ogni tanto, solo quando è tranquilla
+  const blink = () => {
+    if (!reduce.matches && (mood === 'calm' || mood === 'happy') && !document.hidden) { draw('blink'); setTimeout(() => draw(mood), 140); }
+    setTimeout(blink, 2500 + Math.random() * 3500);
+  };
+  set('calm'); wake(); setTimeout(blink, 3000);
+})();

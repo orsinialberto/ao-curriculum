@@ -21,7 +21,7 @@
   font-display: swap;
   src: url(/fonts/ibm-plex-mono-700.woff2) format('woff2');
 }
-:root{--font-display:"Bricolage Grotesque","Arial Black",sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--pad:clamp(16px,3vw,44px);--hf:clamp(4.2rem,15vw,14rem);--gfs:clamp(18rem,50vw,54rem);--ease:cubic-bezier(.2,.7,.2,1);--shadow:6px 6px 0 var(--ink)}
+:root{--font-display:"Bricolage Grotesque","Arial Black",sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--pad:clamp(16px,3vw,44px);--hf:clamp(4.2rem,15vw,14rem);--ease:cubic-bezier(.2,.7,.2,1);--shadow:6px 6px 0 var(--ink)}
 :root{--bg:#EDEEF1;--fg:#161618;--acc:#FF3B3B;--acc-t:#C8191A;--deep:#161618;--on-deep:#EDEEF1;--soft:#5B6074;--soft-d:#A2A6B4;--chip:#DFE1E6;--panel:#222225;--ink:#161618;--white:#F4F5F7}
 /* Palette alternative, scelte dal selettore nell'header (data-palette su <html>). Recio è quella predefinita qui sopra. */
 [data-palette=carta]{--bg:#F3EEE3;--fg:#14121F;--acc:#FF5A36;--acc-t:#C2361A;--deep:#14121F;--on-deep:#F3EEE3;--soft:#4A4658;--soft-d:#C9C5D6;--chip:#E5DDCB;--panel:#2A2740;--ink:#14121F;--white:#FFFFFF}
@@ -55,10 +55,28 @@ h3,.t{font:800 1.75rem/1 var(--font-display);letter-spacing:-.03em}
 .cta{display:flex;flex-wrap:wrap;gap:.9rem}
 
 .hero{position:relative;min-height:100svh;padding:8rem var(--pad) 3rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.ghost{position:absolute;top:50%;left:max(calc(100% - var(--gfs)*1.252*(1 - var(--gsh,.15))),calc(var(--pad) + var(--tw,max(var(--hf)*3.3,34rem)) + var(--tg,1.5rem)));transform:translateY(-50%);font:800 var(--gfs)/.75 var(--font-display);letter-spacing:-.08em;color:transparent;-webkit-text-stroke:3px color-mix(in srgb,var(--fg) 35%,transparent);pointer-events:none;user-select:none}
-.badge{position:absolute;right:clamp(1rem,8vw,9rem);top:clamp(7rem,28vh,15rem);width:clamp(7.5rem,15vw,12rem);z-index:2;filter:drop-shadow(5px 5px 0 var(--ink))}
-.badge__t{transform-origin:100px 100px;animation:rot 18s linear infinite}
-@keyframes rot{to{transform:rotate(360deg)}}
+.badge{--mw:clamp(9rem,26vw,24rem);position:absolute;right:clamp(1rem,6vw,7rem);top:clamp(7rem,24vh,13rem);width:var(--mw);z-index:0}
+/* Scena dietro al Mac: misure in proporzione alla sua larghezza (--mw); il testo della hero resta sopra */
+.mac{position:relative;display:block;width:100%;height:auto}
+.stage__dots,.stage__win{position:absolute;pointer-events:none}
+.stage__dots{inset:calc(var(--mw)*-.4) calc(var(--mw)*-.45);background:radial-gradient(color-mix(in srgb,var(--fg) 28%,transparent) 1.6px,transparent 1.8px) 0 0/22px 22px;-webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent)}
+.stage__win{left:calc(var(--mw)*-.3);top:calc(var(--mw)*-.16);width:calc(var(--mw)*1.13);height:calc(var(--mw)*.74);border:3px solid var(--ink);background:var(--chip);box-shadow:var(--shadow);overflow:hidden}
+.stage__bar{height:30px;border-bottom:3px solid var(--ink);background:var(--white) repeating-linear-gradient(to bottom,transparent 0 5px,var(--ink) 5px 7px) 0 6px/100% 18px no-repeat;display:flex;align-items:center;justify-content:center;position:relative}
+.stage__bar b{background:var(--white);padding:0 12px;font:700 .8rem var(--font-mono);color:var(--ink)}
+.stage__bar i{position:absolute;left:14px;top:5px;width:14px;height:14px;border:2px solid var(--ink);background:var(--white)}
+.stage__win pre{margin:0;padding:.8rem 1rem;font:400 clamp(.6rem,.8vw,.8rem)/1.7 var(--font-mono);color:color-mix(in srgb,var(--ink) 55%,transparent);-webkit-mask:linear-gradient(#000 60%,transparent 92%);mask:linear-gradient(#000 60%,transparent 92%);height:calc(100% - 33px)}
+/* Schermi larghi: tutto il disegno (finestra + Mac, largo 1.3×--mw e alto 1.1×--mw, sporge di .3 a sinistra e .16 in alto)
+   centrato tra la fine del testo (il nome, circa var(--hf)*3.3, o il paragrafo da 34rem) e il margine destro, e a metà altezza della hero */
+@media (min-width:960px) and (orientation:landscape){.badge{right:max(1rem,var(--pad) + (100% - 2*var(--pad) - max(var(--hf)*3.3,34rem) - var(--mw)*1.3)/2);top:50%;translate:0 calc(-50% + var(--mw)*.08)}}
+/* Schermi stretti o in verticale: disegno piccolo all'altezza del nome. Il nome inizia dopo il padding (--hp) e l'etichetta
+   (1.85rem) ed è alto 2 righe da .82×--hf: il disegno (centro a .39×--mw dal bordo alto del Mac) va a metà del nome */
+@media not ((min-width:960px) and (orientation:landscape)){
+  .hero{--hp:8rem;min-height:0;padding-top:var(--hp)}
+  .badge{--mw:min(26vw,15rem);right:max(.5rem,var(--pad) + (100% - 2*var(--pad) - var(--hf)*3.3 - var(--mw)*1.3)/2);top:calc(var(--hp) + 1.85rem + var(--hf)*.82 - var(--mw)*.39)}
+}
+.mac__cur{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mac__z{transition:opacity 400ms var(--ease)}.mac[data-face=sleep] .mac__z{opacity:1}
 .tag{position:relative;margin-bottom:.8rem;color:var(--acc-t)}
 .hero h1{position:relative;font:800 var(--hf)/.82 var(--font-display);letter-spacing:-.06em;margin-left:-.04em}
 h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
@@ -135,9 +153,9 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
   .panels{flex-direction:column;height:auto;min-height:0}.pn,.pn:hover,.pn:focus,.pn:focus-within,.pn:first-child,.panels:hover .pn:first-child:not(:hover),.panels:focus-within .pn:first-child:not(:focus-within){flex:none;background:transparent;border-right:0;border-bottom:3px solid var(--acc)}.pn:last-child{border-bottom:0}
   .pn__b,.pn:first-child .pn__b,.panels:hover .pn:first-child:not(:hover) .pn__b,.panels:focus-within .pn:first-child:not(:focus-within) .pn__b{opacity:1!important;transform:none;width:auto;position:static!important}
 }
-@media (max-width:600px){.about__g{grid-template-columns:1fr;gap:2.5rem}.pic{max-width:14rem}.hdr .btn{display:none}.hero{padding-top:8rem;min-height:0}.badge{top:8.5rem;right:var(--pad);width:5.5rem}.ghost{top:8.5rem;left:calc(var(--hf)*3.3 + var(--pad) + 1rem);transform:none;font-size:15rem}h1 span{text-shadow:3px 3px 0 var(--ink)}.band span{font-size:1.5rem}}
+@media (max-width:600px){.about__g{grid-template-columns:1fr;gap:2.5rem}.pic{max-width:14rem}.hdr .btn{display:none}.hero{--hp:8rem;padding-top:var(--hp);min-height:0}.badge{--mw:min(7.5rem,25vw);right:.25rem;top:calc(var(--hp) + 1.85rem + var(--hf)*.82 - var(--mw)*.47)}.stage__dots,.stage__win{display:none}h1 span{text-shadow:3px 3px 0 var(--ink)}.band span{font-size:1.5rem}}
 /* Tablet in verticale: la hero alta quanto lo schermo lasciava un grande vuoto sotto l'header; il contenuto parte subito sotto il badge */
-@media (orientation:portrait) and (min-width:601px){.hero{min-height:0;padding-top:22rem}.badge{top:11.5rem}.ghost{top:calc(50% + 1.5rem);--gsh:.25;--tw:calc(var(--hf)*3.3);--tg:.25rem}}
+@media (orientation:portrait) and (min-width:601px){.hero{--hp:9rem;padding-top:var(--hp)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* Pagine interne */
@@ -166,7 +184,7 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .contact :focus-visible,.card--y :focus-visible,.job:first-child :focus-visible,.st .hi :focus-visible,.band :focus-visible{outline-color:var(--ink)}
 .exp :focus-visible,.pn:focus-visible,.job--edu :focus-visible,.card--b :focus-visible,.ftr :focus-visible{outline-color:var(--acc)}
 /* Animazioni infinite sospendibili (WCAG 2.2.2) */
-.band:hover .band__t,.hero:hover .badge__t,.hero:focus-within .badge__t{animation-play-state:paused}
+.band:hover .band__t,.hero:hover .mac__cur,.hero:focus-within .mac__cur{animation-play-state:paused}
 /* override mobile di regole definite dopo i breakpoint principali */
 @media (max-width:991px){.ph,.nf{padding-top:10rem}.job{grid-template-columns:1fr}}
 
@@ -183,7 +201,6 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .hero-intro .hero .tag,.hero-intro .hero h1,.hero-intro .hero .role,.hero-intro .hero__b{animation:rise 500ms var(--ease) both}
 .hero-intro .hero h1{animation-delay:60ms}.hero-intro .hero .role{animation-delay:120ms}.hero-intro .hero__b{animation-delay:180ms}
 .hero-intro .badge{animation:badge-in 600ms var(--ease) 250ms both}
-.hero-intro .ghost{animation:fade-in 800ms var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes badge-in{from{opacity:0;transform:scale(.9) rotate(-20deg)}}
 @keyframes fade-in{from{opacity:0}}
@@ -192,7 +209,8 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){
   ::view-transition-old(root){animation:150ms ease both vt-out}
   ::view-transition-new(root){animation:150ms ease both fade-in}
-  .hero-intro .hero .tag,.hero-intro .hero h1,.hero-intro .hero .role,.hero-intro .hero__b,.hero-intro .badge,.hero-intro .ghost{animation:fade-in 300ms ease both!important}
+  .hero-intro .hero .tag,.hero-intro .hero h1,.hero-intro .hero .role,.hero-intro .hero__b,.hero-intro .badge,.hero-intro 
+  .mac__cur{animation:none}
 }
 
 /* Palette Feed: un accento per elemento */

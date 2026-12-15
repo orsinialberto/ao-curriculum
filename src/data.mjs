@@ -23,8 +23,7 @@ export const content = {
     home: {
       title: 'Alberto Orsini · Software Developer e Scrum Master',
       desc: 'Software developer e Scrum Master a Milano, back-end Java: API REST, piattaforme in produzione e un agente AI per la segmentazione. Progetti su GitHub.',
-      badgeLabel: 'Java, API REST, Kafka, AI',
-      badgeText: 'JAVA · API REST · KAFKA · AI ·',
+      macLabel: 'Un vecchio Macintosh con una faccina che ti segue con lo sguardo',
       tag: 'Java back-end',
       role: 'Software Developer e Scrum Master',
       lead: 'Sono un software developer con una solida base back-end in Java. Sviluppo API REST per una piattaforma di marketing automation, in Continuous Delivery; il progetto più recente è un agente AI per la segmentazione avanzata, integrato nella piattaforma. Nei progetti personali sperimento con RAG, database vettoriali e server MCP.',
@@ -120,8 +119,7 @@ export const content = {
     home: {
       title: 'Alberto Orsini · Software Developer and Scrum Master',
       desc: 'Software developer and Scrum Master in Milan, Java back end: REST APIs, production platforms and an AI agent for segmentation. Projects on GitHub.',
-      badgeLabel: 'Java, REST APIs, Kafka, AI',
-      badgeText: 'JAVA · REST APIS · KAFKA · AI ·',
+      macLabel: 'An old Macintosh with a little face that follows you around',
       tag: 'Java back-end',
       role: 'Software Developer and Scrum Master',
       lead: 'I am a software developer with a solid Java back-end foundation. I build REST APIs for a marketing automation platform, in Continuous Delivery; my most recent project is an AI agent for advanced segmentation, built into the platform. In personal projects I experiment with RAG, vector databases and MCP servers.',

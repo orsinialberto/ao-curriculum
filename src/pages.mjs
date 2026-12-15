@@ -10,7 +10,25 @@ const paths = {
 };
 const other = { it: 'en', en: 'it' };
 
-const badge = (t) => `<svg class="badge" viewBox="0 0 200 200" role="img" aria-label="${esc(t.badgeLabel)}"><defs><path id="c" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><circle cx="100" cy="100" r="98" style="fill:var(--badge,var(--acc));stroke:var(--ink)" stroke-width="3"/><g class="badge__t" aria-hidden="true"><text font-family="IBM Plex Mono" font-weight="700" font-size="15" letter-spacing="3" style="fill:var(--ink)"><textPath href="#c">${esc(t.badgeText)}</textPath></text></g><text x="100" y="116" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="46" aria-hidden="true" style="fill:var(--ink)">→</text></svg>`;
+// Codice nella finestra dietro al Mac: decorativo, uguale nelle due lingue
+const STAGE_CODE = `@RestController
+class Segments {
+  @PostMapping
+  Segment create(Req r) {
+    kafka.send(r);
+    return agent.run(r);
+  }
+}
+
+$ mvn test
+Tests run: 128, Failures: 0
+$ git push origin main
+$ ./deploy --env prod
+✓ live`;
+// Scena della hero: griglia di puntini, finestra retro con il codice e, davanti, il Mac
+const stage = (t) => `<div class="badge stage"><div class="stage__dots" aria-hidden="true"></div><div class="stage__win" aria-hidden="true"><div class="stage__bar"><i></i><b>alberto.java</b></div><pre>${esc(STAGE_CODE)}</pre></div>${mac(t)}</div>`;
+// Macintosh illustrato (public/img/macintosh-628.webp, 628×592): sullo schermo un terminale nero con una faccina ASCII che segue il puntatore (animata da main.js)
+const mac = (t) => `<svg class="mac" viewBox="0 0 628 592" role="img" aria-label="${esc(t.macLabel)}"><image href="/img/macintosh-628.webp" width="628" height="592"/><rect x="132" y="97" width="225" height="169" rx="12" style="fill:var(--ink)"/><g font-family="IBM Plex Mono" font-weight="700" aria-hidden="true" style="fill:var(--acc)"><text x="148" y="124" font-size="16" style="fill:var(--soft-d)">ao:~$<tspan class="mac__cur">_</tspan></text><g class="mac__face" text-anchor="middle"><g class="mac__eyes" font-size="64"><text x="210" y="206">^</text><text x="280" y="206">^</text></g><text class="mac__mouth" x="245" y="236" font-size="52">-</text><text class="mac__z" x="318" y="150" font-size="22" opacity="0">z</text></g></g></svg>`;
 
 // <img> responsive dal manifest generato da `npm run images`
 const img = (name, alt, sizes, extra = '') => {
@@ -135,8 +153,7 @@ const skillsHtml = (lang) => {
 function home(lang) {
   const t = content[lang], h = t.home, p = paths[lang];
   const body = `<section class="hero" id="top" aria-labelledby="h-name">
-  <span class="ghost" aria-hidden="true">AO</span>
-  ${badge(h)}
+  ${stage(h)}
   <p class="mono tag">${esc(h.tag)}</p>
   <h1 id="h-name">Alberto <span>Orsini</span></h1>
   <p class="role">${esc(h.role)}</p>
