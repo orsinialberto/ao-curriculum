@@ -75,6 +75,9 @@ h3,.t{font:800 1.75rem/1 var(--font-display);letter-spacing:-.03em}
   .badge{--mw:min(26vw,15rem);right:max(.5rem,var(--pad) + (100% - 2*var(--pad) - var(--hf)*3.3 - var(--mw)*1.3)/2);top:calc(var(--hp) + 1.85rem + var(--hf)*.82 - var(--mw)*.39)}
 }
 .mac__cur{animation:blink 1.1s steps(1) infinite}
+/* Cursore del terminale dopo il nome: largo zero per non spostare il testo mentre segue la scrittura */
+.cur{display:inline-block;position:relative;width:0;height:0;font-style:normal}
+.cur::after{content:"";position:absolute;left:.06em;bottom:0;width:.3em;height:max(.09em,2px);background:var(--acc);box-shadow:.028em .028em 0 var(--ink);animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .mac__z{transition:opacity 400ms var(--ease)}.mac[data-face=sleep] .mac__z{opacity:1}
 .tag{position:relative;margin-bottom:.8rem;color:var(--acc-t)}
@@ -183,7 +186,7 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .contact :focus-visible,.card--y :focus-visible,.job:first-child :focus-visible,.st .hi :focus-visible,.band :focus-visible{outline-color:var(--ink)}
 .exp :focus-visible,.pn:focus-visible,.job--edu :focus-visible,.card--b :focus-visible,.ftr :focus-visible{outline-color:var(--acc)}
 /* Animazioni infinite sospendibili (WCAG 2.2.2) */
-.band:hover .band__t,.hero:hover .mac__cur,.hero:focus-within .mac__cur{animation-play-state:paused}
+.band:hover .band__t,.hero:hover .mac__cur,.hero:focus-within .mac__cur,.hero:hover .cur::after,.hero:focus-within .cur::after{animation-play-state:paused}
 /* override mobile di regole definite dopo i breakpoint principali */
 @media (max-width:991px){.ph,.nf{padding-top:10rem}.job{grid-template-columns:1fr}}
 
@@ -197,10 +200,18 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 @keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
 
 /* Entrata della hero: solo alla prima visita della sessione (classe .hero-intro messa da uno script inline in <head>) */
-.hero-intro .hero .tag,.hero-intro .hero h1,.hero-intro .hero .role,.hero-intro .hero__b{animation:rise 500ms var(--ease) both}
-.hero-intro .hero h1{animation-delay:60ms}.hero-intro .hero .role{animation-delay:120ms}.hero-intro .hero__b{animation-delay:180ms}
+/* Il testo si scrive da solo (main.js): nascosto finché lo script non lo rivela lettera per lettera, i bottoni compaiono alla fine.
+   Se lo script non parte (.tw-on assente), il testo ricompare comunque dopo 3 secondi */
+.hero-intro .hero :is(.tag,h1,.role,.lead){visibility:hidden}
+.hero-intro:not(.tw-on) .hero :is(.tag,h1,.role,.lead){animation:tw-show 0s 3s forwards}
+.hero-intro .hero .cta{opacity:0}
+.hero-intro:not(.tw-on) .hero .cta{animation:tw-cta 0s 3s forwards}
+.hero .cta{transition:opacity 400ms var(--ease)}
+.hero-intro .hero .cur{visibility:visible}.hero-intro .hero .cur::after{animation:none}
+.tw{font-style:inherit}
+@keyframes tw-show{to{visibility:visible}}
+@keyframes tw-cta{to{opacity:1}}
 .hero-intro .badge{animation:badge-in 600ms var(--ease) 250ms both}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes badge-in{from{opacity:0;transform:scale(.9) rotate(-20deg)}}
 @keyframes fade-in{from{opacity:0}}
 
@@ -208,8 +219,8 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){
   ::view-transition-old(root){animation:150ms ease both vt-out}
   ::view-transition-new(root){animation:150ms ease both fade-in}
-  .hero-intro .hero .tag,.hero-intro .hero h1,.hero-intro .hero .role,.hero-intro .hero__b,.hero-intro .badge,.hero-intro 
-  .mac__cur{animation:none}
+  .hero-intro .badge{animation:fade-in 300ms ease both!important}
+  .mac__cur,.cur::after{animation:none}
 }
 
 /* Palette Feed: un accento per elemento */

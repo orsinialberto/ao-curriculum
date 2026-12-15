@@ -124,3 +124,56 @@ document.querySelector('a[data-home]')?.addEventListener('click', (e) => {
   };
   set('calm'); wake(); setTimeout(blink, 3000);
 })();
+
+// Hero alla prima visita della sessione: il testo si scrive da solo, con il cursore che lo segue; alla fine il cursore
+// torna dopo il nome e i bottoni compaiono. Un clic, un tasto o lo scroll completano subito la scrittura.
+(() => {
+  const root = document.documentElement, hero = document.querySelector('.hero');
+  if (!hero || !root.classList.contains('hero-intro')) return;
+  const parts = [...hero.querySelectorAll('.tag,h1,.role,.lead')];
+  let cur = hero.querySelector('.cur'), done = false;
+  const end = () => {
+    if (done) return;
+    done = true;
+    parts.forEach((el, i) => { el.innerHTML = saved[i]; });
+    root.classList.remove('hero-intro', 'tw-on');
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => removeEventListener(t, end));
+  };
+  if (!cur || matchMedia('(prefers-reduced-motion: reduce)').matches) return root.classList.remove('hero-intro');
+  const saved = parts.map((el) => el.innerHTML);
+  // Ogni carattere in un <i> nascosto; il cursore non va avvolto
+  const groups = parts.map((el) => {
+    const out = [];
+    const wrap = (node) => {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) {
+          const f = document.createDocumentFragment();
+          for (const ch of n.data) { const c = document.createElement('i'); c.className = 'tw'; c.textContent = ch; f.append(c); out.push(c); }
+          n.replaceWith(f);
+        } else if (n !== cur) wrap(n);
+      }
+    };
+    wrap(el);
+    return out;
+  });
+  root.classList.add('tw-on');
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, end, { passive: true }));
+  // [pausa prima, ms per carattere]: il nome a ritmo umano, il resto veloce
+  const plan = [[350, () => 24], [250, (c) => (c === ' ' ? 260 : 55 + Math.random() * 100)], [250, () => 20], [180, () => 5]];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => {
+    for (const [g, chars] of groups.entries()) {
+      const [pause, speed] = plan[g];
+      chars[0]?.before(cur);
+      await wait(pause);
+      for (const c of chars) {
+        if (done) return;
+        c.style.visibility = 'visible';
+        c.after(cur);
+        await wait(speed(c.textContent));
+      }
+    }
+    await wait(300);
+    end();
+  })();
+})();

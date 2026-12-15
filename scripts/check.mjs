@@ -60,7 +60,7 @@ for (const m of sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)) if (
 const jsFile = path.join(dist, 'js/main.js');
 const css = fs.statSync(path.join(dist, 'css/style.css')).size, js = fs.existsSync(jsFile) ? fs.statSync(jsFile).size : 0;
 if (css > 40000) err('css', `troppo grande ${css}`);
-if (js > 8000) err('js', `troppo grande ${js}`);
+if (js > 10000) err('js', `troppo grande ${js}`);
 
 if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problemi`); process.exit(1); }
 console.log(`Check ok: ${htmlFiles.length} pagine HTML, CSS ${css} B, JS ${js} B`);

@@ -155,7 +155,7 @@ function home(lang) {
   const body = `<section class="hero" id="top" aria-labelledby="h-name">
   ${stage(h)}
   <p class="mono tag">${esc(h.tag)}</p>
-  <h1 id="h-name">Alberto <span>Orsini</span></h1>
+  <h1 id="h-name">Alberto <span>Orsini<i class="cur" aria-hidden="true"></i></span></h1>
   <p class="role">${esc(h.role)}</p>
   <div class="hero__b">
     <p class="lead">${esc(h.lead)}</p>
