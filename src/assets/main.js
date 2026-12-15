@@ -123,6 +123,19 @@ document.querySelector('a[data-home]')?.addEventListener('click', (e) => {
     setTimeout(blink, 2500 + Math.random() * 3500);
   };
   set('calm'); wake(); setTimeout(blink, 3000);
+
+  // Easter egg: clic, Invio o spazio sul Mac aprono Bug Invaders (il gioco si scarica solo ora).
+  // Ogni tanto il prompt suggerisce di giocare.
+  // Alla chiusura il browser riporta il focus sul Mac: se il gioco era stato aperto col mouse lo togliamo,
+  // così non compare il riquadro del focus; da tastiera resta, per sapere dove si è.
+  const play = (key) => import('/js/game.js').then(async (g) => {
+    const d = await g.open();
+    if (!key) d.addEventListener('close', () => mac.blur(), { once: true });
+  });
+  mac.addEventListener('click', () => play(false));
+  mac.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set('squeeze'); play(true); } });
+  const prompt = mac.querySelector('.mac__cur').previousSibling;
+  setInterval(() => { if (!document.hidden) { prompt.data = 'ao:~$ play?'; setTimeout(() => { prompt.data = 'ao:~$'; }, 2500); } }, 9000);
 })();
 
 // Hero alla prima visita della sessione: il testo si scrive da solo, con il cursore che lo segue; alla fine il cursore

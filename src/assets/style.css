@@ -57,7 +57,7 @@ h3,.t{font:800 1.75rem/1 var(--font-display);letter-spacing:-.03em}
 .hero{position:relative;min-height:100svh;padding:8rem var(--pad) 3rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 .badge{--mw:clamp(9rem,26vw,24rem);position:absolute;right:clamp(1rem,6vw,7rem);top:clamp(7rem,24vh,13rem);width:var(--mw);z-index:0}
 /* Scena dietro al Mac: misure in proporzione alla sua larghezza (--mw); il testo della hero resta sopra */
-.mac{position:relative;display:block;width:100%;height:auto}
+.mac{position:relative;display:block;width:100%;height:auto;cursor:pointer}
 .stage__dots,.stage__win{position:absolute;pointer-events:none}
 .stage__dots{inset:calc(var(--mw)*-.4) calc(var(--mw)*-.45);background:radial-gradient(color-mix(in srgb,var(--fg) 28%,transparent) 1.6px,transparent 1.8px) 0 0/22px 22px;-webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent)}
 .stage__win{left:calc(var(--mw)*-.3);top:calc(var(--mw)*-.16);width:calc(var(--mw)*1.13);height:calc(var(--mw)*.74);border:3px solid var(--ink);background:var(--chip);box-shadow:var(--shadow);overflow:hidden}

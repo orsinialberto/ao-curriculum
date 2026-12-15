@@ -15,6 +15,7 @@ fs.mkdirSync(path.join(dist, 'css'), { recursive: true });
 fs.copyFileSync(path.join(root, 'src/assets/style.css'), path.join(dist, 'css/style.css'));
 fs.mkdirSync(path.join(dist, 'js'), { recursive: true });
 fs.copyFileSync(path.join(root, 'src/assets/main.js'), path.join(dist, 'js/main.js'));
+fs.copyFileSync(path.join(root, 'src/assets/game.js'), path.join(dist, 'js/game.js'));
 
 for (const p of pages) {
   const file = p.file || path.join(p.path, 'index.html');
