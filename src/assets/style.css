@@ -115,13 +115,13 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 
 .exp{margin-top:7rem;background:var(--deep);color:var(--on-deep);padding-bottom:5rem}.exp .wrap{padding-top:6rem}
 .panels{display:flex;min-height:28.5rem;margin:0 var(--pad);border:3px solid var(--acc)}
-.pn{flex:1 1 0;min-width:0;border-right:3px solid var(--acc);padding:1.4rem;overflow:hidden;position:relative;transition:flex .5s var(--ease),background .3s;}
+.pn{flex:1 1 0;min-width:0;border-right:3px solid var(--acc);padding:1.4rem;overflow:hidden;position:relative;transition:flex .9s var(--ease),background .6s;}
 .pn:last-child{border-right:0}
 .pn:hover,.pn:focus-within,.pn:focus{flex:0 0 var(--w,40rem);background:var(--panel);outline-offset:-6px}
 .pn h3{hyphens:auto;display:flex;flex-direction:column;gap:.6rem;color:var(--acc);font-size:1.9rem;max-width:20ch}
 .pn h3 .mono{color:var(--soft-d)}
-.pn__b{margin-top:1.5rem;opacity:0;transform:translateY(12px);transition:opacity .35s .1s,transform .35s .1s;width:calc(var(--w,40rem) - 2.8rem);font-size:.9375rem}
-.pn:hover .pn__b,.pn:focus .pn__b,.pn:focus-within .pn__b{opacity:1;transform:none}
+.pn__b{margin-top:1.5rem;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s;width:calc(var(--w,40rem) - 2.8rem);font-size:.9375rem}
+.pn:hover .pn__b,.pn:focus .pn__b,.pn:focus-within .pn__b{opacity:1;transform:none;transition:opacity .5s .35s,transform .5s .35s}
 /* testo dei pannelli chiusi fuori dal flusso: l'altezza del riquadro dipende solo dal pannello aperto */
 .pn__b{position:absolute}.pn:hover .pn__b,.pn:focus .pn__b,.pn:focus-within .pn__b,.panels:not(:hover):not(:focus-within) .pn:first-child .pn__b{position:static}
 .pn:first-child{flex:0 0 var(--w,40rem);background:var(--panel)}.pn:first-child .pn__b{opacity:1;transform:none}
