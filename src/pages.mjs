@@ -160,7 +160,6 @@ function home(lang) {
   <div class="hero__b">
     <p class="lead">${esc(h.lead)}</p>
     <div class="cta"><a class="btn btn--y" href="${p.proj}">${esc(t.cta.projects)}</a><a class="btn btn--w" href="${t.cvHref}" download>${esc(t.cta.cv)}</a></div>
-    <p class="mono meta">${esc(h.meta)}</p>
   </div>
 </section>
 
