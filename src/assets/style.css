@@ -66,18 +66,20 @@ h3,.t{font:800 1.75rem/1 var(--font-display);letter-spacing:-.03em}
 .stage__bar i{position:absolute;left:14px;top:5px;width:14px;height:14px;border:2px solid var(--ink);background:var(--white)}
 .stage__win pre{margin:0;padding:.8rem 1rem;font:400 clamp(.6rem,.8vw,.8rem)/1.7 var(--font-mono);color:color-mix(in srgb,var(--ink) 55%,transparent);-webkit-mask:linear-gradient(#000 60%,transparent 92%);mask:linear-gradient(#000 60%,transparent 92%);height:calc(100% - 33px)}
 /* Schermi larghi: tutto il disegno (finestra + Mac, largo 1.3×--mw e alto 1.1×--mw, sporge di .3 a sinistra e .16 in alto)
-   centrato tra la fine del testo (il nome, circa var(--hf)*3.3, o il paragrafo da 34rem) e il margine destro, e a metà altezza della hero */
-@media (min-width:960px) and (orientation:landscape){.hero{padding-top:6.5rem;padding-bottom:clamp(3rem,10vh,7rem)}.badge{right:max(1rem,var(--pad) + (100% - 2*var(--pad) - max(var(--hf)*3.3,34rem) - var(--mw)*1.3)/2);top:50%;translate:0 calc(-50% + var(--mw)*.08)}}
+   centrato tra la fine del testo (il nome col cursore, circa var(--hf)*3.6, o il paragrafo da 34rem) e il margine destro, e a metà altezza della hero */
+@media (min-width:960px) and (orientation:landscape){.hero{padding-top:6.5rem;padding-bottom:clamp(3rem,10vh,7rem)}.badge{right:max(1rem,var(--pad) + (100% - 2*var(--pad) - max(var(--hf)*3.6,34rem) - var(--mw)*1.3)/2);top:50%;translate:0 calc(-50% + var(--mw)*.08)}}
 /* Schermi stretti o in verticale: disegno piccolo all'altezza del nome. Il nome inizia dopo il padding (--hp) e l'etichetta
    (1.85rem) ed è alto 2 righe da .82×--hf: il disegno (centro a .39×--mw dal bordo alto del Mac) va a metà del nome */
 @media not ((min-width:960px) and (orientation:landscape)){
   .hero{--hp:8rem;min-height:0;padding-top:var(--hp)}
-  .badge{--mw:min(26vw,15rem);right:max(.5rem,var(--pad) + (100% - 2*var(--pad) - var(--hf)*3.3 - var(--mw)*1.3)/2);top:calc(var(--hp) + 1.85rem + var(--hf)*.82 - var(--mw)*.39)}
+  .badge{--mw:min(26vw,15rem);right:max(.5rem,var(--pad) + (100% - 2*var(--pad) - var(--hf)*3.6 - var(--mw)*1.3)/2);top:calc(var(--hp) + 1.85rem + var(--hf)*.82 - var(--mw)*.39)}
 }
 .mac__cur{animation:blink 1.1s steps(1) infinite}
-/* Cursore del terminale dopo il nome: largo zero per non spostare il testo mentre segue la scrittura */
-.cur{display:inline-block;position:relative;width:0;height:0;font-style:normal}
-.cur::after{content:"";position:absolute;left:.06em;bottom:0;width:.3em;height:max(.09em,2px);background:var(--acc);box-shadow:.028em .028em 0 var(--ink);animation:blink 1.1s steps(1) infinite}
+/* Cursore del terminale: barra verticale, larga zero per non spostare il testo mentre segue la scrittura; si vede solo
+   mentre il testo si scrive (.tw-on), poi sparisce.
+   Mentre scrive si ferma anche dopo lo spazio di "Alberto ", fino a circa .35em oltre il nome: il disegno riserva --hf*3.6 invece dei 3.3 del solo nome */
+.cur{display:none;position:relative;width:0;height:0;font-style:normal}.tw-on .hero .cur{display:inline-block}
+.cur::after{content:"";position:absolute;left:.05em;bottom:-.02em;width:max(.07em,2px);height:.76em;background:var(--acc);box-shadow:.028em .028em 0 var(--ink)}
 @keyframes blink{50%{opacity:0}}
 .mac__z{transition:opacity 400ms var(--ease)}.mac[data-face=sleep] .mac__z{opacity:1}
 .tag{position:relative;margin-bottom:.8rem;color:var(--acc-t)}
@@ -187,7 +189,7 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .contact :focus-visible,.card--y :focus-visible,.job:first-child :focus-visible,.st .hi :focus-visible,.band :focus-visible{outline-color:var(--ink)}
 .exp :focus-visible,.pn:focus-visible,.job--edu :focus-visible,.card--b :focus-visible,.ftr :focus-visible{outline-color:var(--acc)}
 /* Animazioni infinite sospendibili (WCAG 2.2.2) */
-.band:hover .band__t,.hero:hover .mac__cur,.hero:focus-within .mac__cur,.hero:hover .cur::after,.hero:focus-within .cur::after{animation-play-state:paused}
+.band:hover .band__t,.hero:hover .mac__cur,.hero:focus-within .mac__cur{animation-play-state:paused}
 /* override mobile di regole definite dopo i breakpoint principali */
 @media (max-width:991px){.ph,.nf{padding-top:10rem}.job{grid-template-columns:1fr}}
 
@@ -208,7 +210,7 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .hero-intro .hero .cta{opacity:0}
 .hero-intro:not(.tw-on) .hero .cta{animation:tw-cta 0s 3s forwards}
 .hero .cta{transition:opacity 400ms var(--ease)}
-.hero-intro .hero .cur{visibility:visible}.hero-intro .hero .cur::after{animation:none}
+.hero-intro .hero .cur{visibility:visible}
 .tw{font-style:inherit}
 @keyframes tw-show{to{visibility:visible}}
 @keyframes tw-cta{to{opacity:1}}
@@ -221,7 +223,7 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
   ::view-transition-old(root){animation:150ms ease both vt-out}
   ::view-transition-new(root){animation:150ms ease both fade-in}
   .hero-intro .badge{animation:fade-in 300ms ease both!important}
-  .mac__cur,.cur::after{animation:none}
+  .mac__cur{animation:none}
 }
 
 /* Palette Feed: un accento per elemento */

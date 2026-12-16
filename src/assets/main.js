@@ -139,7 +139,7 @@ document.querySelector('a[data-home]')?.addEventListener('click', (e) => {
 })();
 
 // Hero alla prima visita della sessione: il testo si scrive da solo, con il cursore che lo segue; alla fine il cursore
-// torna dopo il nome e i bottoni compaiono. Un clic, un tasto o lo scroll completano subito la scrittura.
+// sparisce e i bottoni compaiono. Un clic, un tasto o lo scroll completano subito la scrittura.
 (() => {
   const root = document.documentElement, hero = document.querySelector('.hero');
   if (!hero || !root.classList.contains('hero-intro')) return;
