@@ -2,7 +2,11 @@
 // Grafica dal pacchetto "Bug Invaders" (atlas /img/bug-invaders.webp, sprite da 64 px): una formazione di bug scende
 // a zig-zag e spara; la navicella in basso li schiaccia. Tank da due colpi, glitch dalla seconda ondata,
 // potenziamenti (scudo, sparo rapido, vita) e ogni tre ondate il boss Kernel. Menu in HTML con i font del sito.
-const W = 640, H = 480, TOP = 66, FLOOR = H - 46, SZ = 44, GAP = 58, COLS = 8;
+// Campo 640×480 (4:3) in una finestra. Sui telefoni niente finestra: il gioco occupa tutto lo schermo e il campo ne prende le
+// proporzioni (lato corto 480, lato lungo in proporzione; colonne di bug secondo la larghezza). Le misure si ricalcolano
+// a ogni nuova partita e quando lo schermo ruota fuori dalla partita (fit).
+const TOP = 66, SZ = 44, GAP = 58;
+let W = 640, H = 480, FLOOR = H - 46, COLS = 8, FULL = false;
 const C = { ink: '#181819', red: '#ff3439', bg: '#ebedef', paper: '#f7f7f5', slate: '#77808e', dot: '#cfd3d9' };
 const EN = document.documentElement.lang === 'en';
 const T = EN
@@ -31,8 +35,8 @@ const CSS = `
 .bugs__x::after{content:"";position:absolute;inset:-12px}
 .bugs__x:hover{background:${INK}}
 .bugs__x:focus-visible{outline:3px solid var(--acc-t);outline-offset:2px}
-.bugs__stage{position:relative;width:min(calc(100% - 24px),calc((100svh - 150px) * 4 / 3));margin:12px auto;container-type:inline-size}
-.bugs canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border:3px solid ${INK};background:${C.bg};touch-action:none;outline:none}
+.bugs__stage{position:relative;width:min(calc(100% - 24px),calc((100svh - 150px) * var(--r)));margin:12px auto;container-type:inline-size}
+.bugs canvas{display:block;width:100%;height:auto;aspect-ratio:var(--r);border:3px solid ${INK};background:${C.bg};touch-action:none;outline:none}
 .bugs__ov{position:absolute;inset:3px;display:grid;place-items:center;background:rgb(235 237 239 / .6)}
 .bugs__ov[hidden]{display:none}
 .bugs__win{width:min(80%,34rem);background:${C.paper};border:3px solid ${INK};box-shadow:6px 6px 0 ${INK};color:${INK};text-align:center}
@@ -52,6 +56,16 @@ const CSS = `
 .bugs__b:focus-visible{outline:3px solid ${INK};outline-offset:3px}
 .bugs__hint{font:400 max(.6875rem,1.9cqw) var(--font-mono);color:${C.slate};text-transform:uppercase;margin:3cqw 0 0}
 .bugs__help{margin:0 12px 12px;font:400 .75rem/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;text-align:center}
+/* Telefono: niente finestra, il campo occupa tutto lo schermo; resta solo il pulsante di chiusura, in alto a destra */
+.bugs--full{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;box-shadow:none;background:${C.bg}}
+.bugs--full>.bugs__bar{position:absolute;top:0;right:0;z-index:2;height:auto;border:0;background:none}
+.bugs--full>.bugs__bar b,.bugs--full .bugs__help{display:none}
+.bugs--full .bugs__x{position:fixed;left:auto;top:12px;right:12px;width:32px;height:32px;display:grid;place-items:center;box-shadow:3px 3px 0 ${INK}}
+.bugs--full .bugs__x::before{content:"×";font:700 22px/1 var(--font-mono);color:${INK}}
+.bugs--full .bugs__x:hover::before{color:${C.paper}}
+.bugs--full .bugs__stage{position:fixed;inset:0;width:auto;margin:0;display:grid;place-items:center}
+.bugs--full canvas{width:min(100vw,calc(100dvh * var(--r)));border:0}
+.bugs--full .bugs__ov{inset:0}
 .bugs__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;
 
 let dlg, cv, ctx, ov, sr, img, raf = 0, last = 0, st = { mode: 'start' }, keys = {}, drag = null, best = 0;
@@ -62,8 +76,10 @@ const bar = (t) => `<div class="bugs__bar"><i></i><b>${t}</b></div>`;
 
 function build() {
   const s = document.createElement('style'); s.textContent = CSS; document.head.append(s);
+  FULL = matchMedia('(pointer:coarse) and ((max-width:600px) or (max-height:500px))').matches; // telefono
   dlg = document.createElement('dialog');
-  dlg.className = 'bugs';
+  dlg.className = FULL ? 'bugs bugs--full' : 'bugs';
+  dlg.style.setProperty('--r', `${W} / ${H}`);
   dlg.setAttribute('aria-labelledby', 'bugs-t');
   const touch = matchMedia('(pointer: coarse)').matches;
   dlg.innerHTML = `<div class="bugs__bar"><button type="button" class="bugs__x" aria-label="${T.close}"></button><b id="bugs-t">bug_invaders.exe</b></div>
@@ -71,9 +87,8 @@ function build() {
 <p class="bugs__help">${touch ? T.touch : T.keys}</p><p class="bugs__sr" aria-live="polite"></p>`;
   document.body.append(dlg);
   cv = dlg.querySelector('canvas'); ov = dlg.querySelector('.bugs__ov'); sr = dlg.querySelector('.bugs__sr');
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  cv.width = W * dpr; cv.height = H * dpr;
-  ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.imageSmoothingQuality = 'high';
+  ctx = cv.getContext('2d');
+  fit();
   img = new Image(); img.src = '/img/bug-invaders.webp';
   dlg.querySelector('.bugs__x').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => {
@@ -93,6 +108,23 @@ function build() {
   const up = () => { drag = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   document.addEventListener('visibilitychange', () => { if (document.hidden && st.mode === 'play') pause(); });
+  // telefono ruotato fuori dalla partita: il campo prende le nuove proporzioni (in partita resta com'è, adattato allo schermo)
+  addEventListener('resize', () => { if (FULL && dlg.open && st.mode !== 'play' && st.mode !== 'pause') fit(); });
+}
+
+// Misure del campo e del canvas. Sul telefono il campo ha le proporzioni dello schermo: lato corto 480, lato lungo in
+// proporzione; le colonne di bug crescono con la larghezza (6 in verticale, fino a 10 in orizzontale).
+function fit() {
+  if (FULL) {
+    const vw = innerWidth, vh = innerHeight;
+    if (vh >= vw) { W = 480; H = Math.round(480 * vh / vw); } else { H = 480; W = Math.round(480 * vw / vh); }
+    FLOOR = H - 46;
+    COLS = W <= 560 ? 6 : Math.min(10, Math.floor((W - 200) / GAP) + 1);
+    dlg.style.setProperty('--r', `${W} / ${H}`);
+  }
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingQuality = 'high';
 }
 
 // Menu sopra il campo di gioco: inizio, pausa, game over (bottoni veri, raggiungibili da tastiera)
@@ -103,6 +135,7 @@ function menu(mode) {
     ov.innerHTML = `<div class="bugs__win">${bar('bug_invaders.exe')}<div class="bugs__body">
 <div class="bugs__head"><span class="bugs__spr" ${spr('player')}></span><p class="bugs__h">Bug <span>Invaders</span></p><span class="bugs__spr" ${spr('beetle')}></span></div>
 <p class="bugs__k">${T.tag}</p><div class="bugs__btns"><button type="button" class="bugs__b bugs__b--r" data-do="start">${T.start}</button></div>
+${FULL ? `<p class="bugs__hint">${T.touch}</p>` : ''}
 ${best ? `<p class="bugs__hint">${T.best} ${String(best).padStart(6, '0')}</p>` : ''}</div></div>`;
   } else if (mode === 'pause') {
     ov.innerHTML = `<div class="bugs__win">${bar('paused')}<div class="bugs__body"><p class="bugs__h bugs__h--one">${T.paused}</p>
@@ -127,6 +160,7 @@ function play() { st.mode = 'play'; menu('play'); }
 function pause() { st.mode = 'pause'; keys = {}; drag = null; menu('pause'); }
 
 function newGame() {
+  fit(); // il telefono può essere stato ruotato dall'ultima partita
   st = { mode: 'play', score: 0, lives: 3, wave: 1, shield: false, rapid: 0 };
   wave();
   menu('play');
@@ -178,7 +212,7 @@ function update(dt, now) {
   const alive = s.bugs.length;
   s.tick -= dt;
   if (alive && s.tick <= 0) {
-    s.tick = Math.max(0.05, 0.6 * (alive / 40)) / (1 + (s.wave - 1) * 0.16);
+    s.tick = Math.max(0.05, 0.6 * (alive / (COLS * ROWS.length))) / (1 + (s.wave - 1) * 0.16);
     const edge = s.bugs.some((b) => (s.dir > 0 ? b.x > W - 36 : b.x < 36));
     if (edge) { s.dir *= -1; s.bugs.forEach((b) => { b.y += 16; }); } else s.bugs.forEach((b) => { b.x += 10 * s.dir; });
   }
@@ -275,15 +309,17 @@ function backdrop(now) {
 // Riquadri in alto: punti, livello, vite, record (come i frame UI del pacchetto)
 function hud() {
   const s = st, boxes = [[T.score, String(s.score).padStart(6, '0')], [T.level, String(s.wave).padStart(2, '0')], [T.lives, null], [T.best, String(Math.max(best, s.score)).padStart(6, '0')]];
+  // 4 riquadri larghi al massimo 142; sul telefono lasciano spazio a destra per il pulsante di chiusura
+  const w = Math.min(142, (W - 28 - (FULL ? 56 : 0) - 3 * 12) / 4), h = 44, y = 10;
   boxes.forEach(([label, value], i) => {
-    const x = 14 + i * 154, y = 10, w = 142, h = 44;
+    const x = 14 + i * (w + 12);
     ctx.fillStyle = INK; ctx.fillRect(x + 3, y + 3, w, h);
     ctx.fillStyle = C.paper; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
     text(`${label.toUpperCase()} //`, x + 9, y + 15, 9, C.slate);
     ctx.fillStyle = C.dot; ctx.fillRect(x + 9, y + 19, w - 18, 1);
     if (value !== null) text(value, x + 9, y + 36, 15, INK);
-    else for (let l = 0; l < s.lives; l++) sprite(F.heart, x + 18 + l * 22, y + 31, 20);
+    else for (let l = 0; l < s.lives; l++) sprite(F.heart, x + 18 + l * Math.min(22, (w - 30) / 4), y + 31, 20); // fino a 5 vite nel riquadro
   });
 }
 
@@ -330,6 +366,7 @@ function loop(now) {
 export async function open() {
   if (!dlg) build();
   if (dlg.open) return dlg;
+  if (FULL && st.mode !== 'play' && st.mode !== 'pause') fit(); // ruotato a gioco chiuso
   dlg.showModal();
   if (st.mode === 'play') st.mode = 'pause';
   menu(st.mode);
