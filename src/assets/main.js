@@ -190,3 +190,28 @@ document.querySelector('a[data-home]')?.addEventListener('click', (e) => {
     end();
   })();
 })();
+
+// Cursore personalizzato (solo mouse, no "riduci movimento"): anello che insegue il puntatore e puntino.
+// Su link e bottoni l'anello si allarga; sui titoli diventa un disco che inverte i colori (vedi .mc in style.css).
+(() => {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const root = document.documentElement, ring = document.createElement('div'), dot = document.createElement('div');
+  ring.className = 'mc'; dot.className = 'mc-dot'; ring.append(document.createElement('i'));
+  document.body.append(ring, dot);
+  let x = 0, y = 0, rx = 0, ry = 0, raf = 0;
+  const move = (el, a, b) => { el.style.transform = `translate(${a}px,${b}px)`; };
+  const loop = () => {
+    rx += (x - rx) / 5; ry += (y - ry) / 5; move(ring, rx, ry);
+    raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 && requestAnimationFrame(loop);
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY; move(dot, x, y);
+    if (!root.classList.contains('has-mc')) { root.classList.add('has-mc'); rx = x; ry = y; }
+    const t = e.target.closest ? e.target : root;
+    ring.classList.toggle('is-lens', !!t.closest('h1,h2,h3'));
+    ring.classList.toggle('is-link', !!t.closest('a,button,[role=button],label'));
+    raf ||= requestAnimationFrame(loop);
+  }, { passive: true });
+  root.addEventListener('mouseleave', () => root.classList.remove('has-mc'));
+})();

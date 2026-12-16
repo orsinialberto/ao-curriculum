@@ -42,6 +42,8 @@ a{color:inherit;text-decoration:none}
 .wrap{padding:7rem var(--pad) 0;max-width:1440px;margin:auto}
 h2{font:800 clamp(2.6rem,6.5vw,6rem)/.92 var(--font-display);letter-spacing:-.04em;max-width:15ch;margin-bottom:3rem}
 h3,.t{font:800 1.75rem/1 var(--font-display);letter-spacing:-.03em}
+/* Titoli larghi quanto il testo: il cursore-lente (.mc.is-lens) scatta solo sopra le lettere */
+h1,h2,h3{width:fit-content}
 
 .hdr{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;gap:1.8rem;padding:.8rem var(--pad);background:var(--bg);border-bottom:3px solid var(--ink)}
 .logo{font:800 1.5rem/1 var(--font-display);letter-spacing:-.04em}
@@ -81,6 +83,19 @@ h3,.t{font:800 1.75rem/1 var(--font-display);letter-spacing:-.03em}
 .cur{display:none;position:relative;width:0;height:0;font-style:normal}.tw-on .hero .cur{display:inline-block}
 .cur::after{content:"";position:absolute;left:.05em;bottom:-.02em;width:max(.07em,2px);height:.76em;background:var(--acc);box-shadow:.028em .028em 0 var(--ink)}
 @keyframes blink{50%{opacity:0}}
+/* Cursore personalizzato (main.js): anello che insegue il mouse e puntino. Nascosto col gioco aperto (il <dialog> gli sta sopra) */
+.mc,.mc-dot{position:fixed;top:0;left:0;z-index:100;pointer-events:none;opacity:0;transition:opacity 200ms}
+.has-mc .mc,.has-mc .mc-dot{opacity:1}
+html.has-mc:not(:has(dialog[open])) *{cursor:none}
+html:has(dialog[open]) :is(.mc,.mc-dot){display:none}
+.mc{width:38px;height:38px;margin:-19px 0 0 -19px}
+.mc i{position:absolute;inset:0;border:2px solid var(--fg);border-radius:50%;transition:transform 450ms var(--ease),background-color 350ms var(--ease),border-color 350ms var(--ease)}
+.mc-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--fg)}
+.mc.is-link i{transform:scale(1.5);background:color-mix(in srgb,var(--fg) 12%,transparent)}
+/* Sui titoli: disco bianco in "difference", inverte i colori di quello che copre */
+.mc.is-lens{mix-blend-mode:difference}
+.mc.is-lens i{transform:scale(3.2);background:#fff;border-color:transparent}
+.mc.is-lens+.mc-dot{opacity:0}
 .mac__z{transition:opacity 400ms var(--ease)}.mac[data-face=sleep] .mac__z{opacity:1}
 .tag{position:relative;margin-bottom:.8rem;color:var(--acc-t)}
 .hero h1{position:relative;font:800 var(--hf)/.82 var(--font-display);letter-spacing:-.06em;margin-left:-.04em}

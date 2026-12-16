@@ -60,7 +60,7 @@ for (const m of sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)) if (
 const jsFile = path.join(dist, 'js/main.js');
 const css = fs.statSync(path.join(dist, 'css/style.css')).size, js = fs.existsSync(jsFile) ? fs.statSync(jsFile).size : 0;
 if (css > 40000) err('css', `troppo grande ${css}`);
-if (js > 12000) err('js', `troppo grande ${js}`);
+if (js > 13000) err('js', `troppo grande ${js}`);
 const game = fs.statSync(path.join(dist, 'js/game.js')).size;
 if (game > 24000) err('game.js', `troppo grande ${game}`);
 
