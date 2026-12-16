@@ -1,5 +1,5 @@
 {
-  "name": "ao-portfolio-site",
+  "name": "ao-curriculum",
   "private": true,
   "type": "module",
   "description": "Portfolio statico di Alberto Orsini (build senza framework, IT con toggle EN)",
@@ -9,8 +9,7 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs && node scripts/check.mjs",
     "preview": "node scripts/build.mjs && node scripts/preview.mjs",
-    "cv": "node scripts/cv.mjs",
-    "sync-repo": "node scripts/sync-repo.mjs"
+    "cv": "node scripts/cv.mjs"
   },
   "devDependencies": {
     "sharp": "^0.34.0"

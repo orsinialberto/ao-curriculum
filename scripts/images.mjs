@@ -1,14 +1,14 @@
-// Ottimizza le immagini: ogni file in ../images/source (ricorsivo) → WebP responsive in public/img
+// Ottimizza le immagini: ogni file in images/source (ricorsivo, gli originali) → WebP responsive in public/img
 // e src/image-manifest.json. Uso: npm run images [larghezze, es. 480,960,1600]
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = path.join(root, 'images/source');
-const out = path.join(root, 'site/public/img');
-const manifestPath = path.join(root, 'site/src/image-manifest.json');
+const out = path.join(root, 'public/img');
+const manifestPath = path.join(root, 'src/image-manifest.json');
 const widths = (process.argv[2] || '480,960,1600').split(',').map(Number);
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));

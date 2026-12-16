@@ -13,6 +13,7 @@ src/
   cv/                contenuto e stile del CV in PDF
 public/              font, immagini, favicon, PDF del CV (copiati così come sono)
 scripts/             build, controlli, anteprima, immagini, CV
+images/source/       originali delle foto (es. ritratto in b/n e a colori), usati da `npm run images`
 ```
 
 ## Comandi
@@ -22,7 +23,7 @@ scripts/             build, controlli, anteprima, immagini, CV
 | `npm run preview` | genera il sito in `dist/` e lo serve su http://localhost:4173 (`-- 4174` per un'altra porta) |
 | `npm run build` | genera il sito in `dist/` |
 | `npm run check` | build + controlli (link, immagini, lingue, meta) |
-| `npm run images` | rigenera le immagini WebP (le foto originali sono nel progetto di lavoro, non in questo repository) |
+| `npm run images` | rigenera le immagini WebP da `images/source/` (gli originali; non vengono pubblicati) |
 | `npm run cv` | rigenera i PDF del CV (IT/EN × palette) con Chrome; percorso di Chrome da `CHROME_PATH` |
 
 La build richiede solo Node 22 o successivo; `sharp` (dipendenza di sviluppo) serve solo a `npm run images`.
