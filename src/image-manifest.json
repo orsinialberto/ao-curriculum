@@ -7,5 +7,14 @@
       960,
       1600
     ]
+  },
+  "ritratto-colore": {
+    "width": 984,
+    "height": 1230,
+    "widths": [
+      480,
+      960,
+      984
+    ]
   }
 }

@@ -170,7 +170,7 @@ function home(lang) {
 <section class="wrap about" id="profilo" aria-labelledby="h-about">
   <h2 id="h-about">${esc(h.about.h2)}</h2>
   <div class="about__g">
-    <figure class="pic">${img('ritratto', h.about.photoAlt, '(max-width:600px) 14rem, 20rem', ' loading="lazy" decoding="async"')}<figcaption class="mono">${esc(h.about.photoCap)}</figcaption></figure>
+    <figure class="pic"><div class="pic__f">${img('ritratto', h.about.photoAlt, '(max-width:600px) 14rem, 20rem', ' loading="lazy" decoding="async"')}${img('ritratto-colore', '', '(max-width:600px) 14rem, 20rem', ' class="pic__c" aria-hidden="true" loading="lazy" decoding="async"')}</div><figcaption class="mono">${esc(h.about.photoCap)}</figcaption></figure>
     <div class="cols"><p>${esc(h.about.p1)}</p><div>${h.about.p2.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
   </div>
 </section>

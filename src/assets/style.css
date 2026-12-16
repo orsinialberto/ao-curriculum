@@ -115,6 +115,9 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .cols div{color:var(--soft)}.cols div p+p{margin-top:1rem}
 .about__g{display:grid;grid-template-columns:minmax(0,20rem) minmax(0,1fr);gap:3rem 4rem;align-items:start}
 .pic{margin:0}.pic img{mix-blend-mode:var(--pic-blend,multiply);display:block;width:100%;height:auto;border:3px solid var(--ink);box-shadow:var(--shadow);transform:rotate(-1.5deg);outline:1px solid transparent;will-change:transform}.pic figcaption{margin-top:1rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+/* Ritratto a colori sopra quello in b/n, stessa geometria: compare in dissolvenza al passaggio del mouse (mix-blend-mode non si anima). Bordo trasparente: resta visibile quello della foto sotto. */
+.pic__f{position:relative}.pic .pic__c{position:absolute;top:0;left:0;mix-blend-mode:normal;border-color:transparent;box-shadow:none;opacity:0;transition:opacity .6s var(--ease)}
+@media (hover:hover) and (pointer:fine){.pic__f:hover .pic__c{opacity:1}}
 .stack{margin-top:1rem;opacity:.85}
 .lnk{display:inline-block;margin-top:1rem;font:700 .8125rem var(--font-mono);border-bottom:3px solid currentColor}
 .lnk:hover{opacity:.7}.lnk--big{margin-top:3rem;color:var(--acc-t);font-size:.9375rem;text-transform:uppercase}.lnk--w{color:var(--on-deep)}
