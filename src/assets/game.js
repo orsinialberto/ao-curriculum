@@ -68,7 +68,8 @@ const CSS = `
 .bugs--full .bugs__ov{inset:0}
 .bugs__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;
 
-let dlg, cv, ctx, ov, sr, img, raf = 0, last = 0, st = { mode: 'start' }, keys = {}, drag = null, best = 0;
+let dlg, cv, ctx, ov, sr, img, raf = 0, last = 0, st = { mode: 'start' }, keys = {}, drag = null, dragDx = 0, best = 0;
+// Trascinamento relativo: drag è l'ultima x del dito (in unità del campo) o null; dragDx lo spostamento non ancora applicato
 try { best = +localStorage.getItem('ao-bugs-best') || 0; } catch { /* memoria non disponibile */ }
 
 const spr = (k) => { const [x, y] = Array.isArray(F[k][0]) ? F[k][0] : F[k]; return `style="background-position:${(x / 64 / 11) * 100}% ${(y / 64 / 2) * 100}%"`; };
@@ -99,13 +100,14 @@ function build() {
     else if (b.dataset.do === 'resume') play();
     else newGame();
   });
-  dlg.addEventListener('close', () => { cancelAnimationFrame(raf); raf = 0; keys = {}; drag = null; if (st.mode === 'play') pause(); });
+  dlg.addEventListener('close', () => { cancelAnimationFrame(raf); raf = 0; keys = {}; drag = null; dragDx = 0; if (st.mode === 'play') pause(); });
   dlg.addEventListener('keydown', onKey);
   dlg.addEventListener('keyup', (e) => { keys[e.key] = false; });
   const x = (e) => { const r = cv.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * W; };
-  cv.addEventListener('pointerdown', (e) => { if (st.mode !== 'play') return; cv.setPointerCapture(e.pointerId); drag = x(e); });
-  cv.addEventListener('pointermove', (e) => { if (drag !== null) drag = x(e); });
-  const up = () => { drag = null; };
+  // la navicella si sposta di quanto si sposta il dito, ovunque lo si appoggi (il dito non la copre)
+  cv.addEventListener('pointerdown', (e) => { if (st.mode !== 'play') return; cv.setPointerCapture(e.pointerId); drag = x(e); dragDx = 0; });
+  cv.addEventListener('pointermove', (e) => { if (drag === null) return; const nx = x(e); dragDx += nx - drag; drag = nx; });
+  const up = () => { drag = null; dragDx = 0; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   document.addEventListener('visibilitychange', () => { if (document.hidden && st.mode === 'play') pause(); });
   // telefono ruotato fuori dalla partita: il campo prende le nuove proporzioni (in partita resta com'è, adattato allo schermo)
@@ -157,7 +159,7 @@ function onKey(e) {
 }
 
 function play() { st.mode = 'play'; menu('play'); }
-function pause() { st.mode = 'pause'; keys = {}; drag = null; menu('pause'); }
+function pause() { st.mode = 'pause'; keys = {}; drag = null; dragDx = 0; menu('pause'); }
 
 function newGame() {
   fit(); // il telefono può essere stato ruotato dall'ultima partita
@@ -196,7 +198,7 @@ function update(dt, now) {
   // Navicella: frecce/AD o trascinamento; sparo con spazio/freccia su, automatico al tocco
   const left = keys.ArrowLeft || keys.a, right = keys.ArrowRight || keys.d;
   const before = s.px;
-  if (drag !== null) s.px += Math.max(-1, Math.min(1, (drag - s.px) / 14)) * 300 * dt;
+  if (drag !== null) { s.px += dragDx; dragDx = 0; } // trascinamento: segue il dito senza limite di velocità
   else s.px += ((right ? 1 : 0) - (left ? 1 : 0)) * 280 * dt;
   s.px = Math.max(30, Math.min(W - 30, s.px));
   s.moving = Math.abs(s.px - before) > 0.2;
