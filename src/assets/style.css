@@ -163,7 +163,7 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 .st>div:not(.hi) dd span{background:var(--chip)}
 
 .contact{margin-top:7rem;background:var(--acc);color:var(--ink);border-top:3px solid var(--ink);padding:6rem var(--edge) 5rem}
-.contact h2{font-size:clamp(5rem,18vw,17rem);max-width:none;margin-bottom:1rem;letter-spacing:-.07em}
+.contact h2{font-size:clamp(3rem,12vw,11rem);max-width:none;margin-bottom:1rem;letter-spacing:-.07em}
 .cl{font:700 1.2rem var(--font-mono);max-width:28rem}
 .mail{display:inline-block;margin:1.2rem 0 1.5rem;font:800 clamp(1.4rem,4vw,3.4rem)/1 var(--font-display);letter-spacing:-.03em;border-bottom:5px solid var(--ink)}
 .mail:hover{background:var(--ink);color:var(--acc)}
