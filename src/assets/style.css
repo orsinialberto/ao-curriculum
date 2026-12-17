@@ -118,6 +118,8 @@ h1 span{display:block;color:var(--acc);text-shadow:6px 6px 0 var(--ink)}
 /* Ritratto a colori sopra quello in b/n, stessa geometria: compare in dissolvenza al passaggio del mouse (mix-blend-mode non si anima). Bordo trasparente: resta visibile quello della foto sotto. */
 .pic__f{position:relative}.pic .pic__c{position:absolute;top:0;left:0;mix-blend-mode:normal;border-color:transparent;box-shadow:none;opacity:0;transition:opacity .6s var(--ease)}
 @media (hover:hover) and (pointer:fine){.pic__f:hover .pic__c{opacity:1}}
+/* Touch: il tocco accende e spegne il colore (classe is-col messa da main.js) */
+.pic__f{-webkit-tap-highlight-color:transparent}.pic__f.is-col .pic__c{opacity:1}
 .stack{margin-top:1rem;opacity:.85}
 .lnk{display:inline-block;margin-top:1rem;font:700 .8125rem var(--font-mono);border-bottom:3px solid currentColor}
 .lnk:hover{opacity:.7}.lnk--big{margin-top:3rem;color:var(--acc-t);font-size:.9375rem;text-transform:uppercase}.lnk--w{color:var(--on-deep)}

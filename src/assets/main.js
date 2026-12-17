@@ -215,3 +215,12 @@ document.querySelector('a[data-home]')?.addEventListener('click', (e) => {
   }, { passive: true });
   root.addEventListener('mouseleave', () => root.classList.remove('has-mc'));
 })();
+
+// Ritratto su touch: senza hover, un tocco porta la foto a colori e un secondo la riporta in b/n.
+// Solo decorativo: la foto a colori è aria-hidden e la foto non diventa un controllo per la tastiera.
+(() => {
+  const f = document.querySelector('.pic__f');
+  if (!f) return;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)');
+  f.addEventListener('click', () => { if (!fine.matches) f.classList.toggle('is-col'); });
+})();
